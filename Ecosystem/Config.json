@@ -1,0 +1,36 @@
+{
+  "World": {
+    "Width": 20,
+    "Height": 20,
+    "InitialPlants": 200,
+    "InitialHerbivores": 20,
+    "InitialCarnivores": 5
+  },
+  "Plant": {
+    "InitialEnergy": 5,
+    "EnergyGain": 1,
+    "ReproduceAt": 10,
+    "ChildEnergy": 5,
+    "MaxPerCell": 5
+  },
+  "Herbivore": {
+    "InitialEnergy": 7,
+    "EnergyLoss": 1,
+    "MoveDistance": 1,
+    "EatGain": 5,
+    "ReproduceAt": 15,
+    "ChildEnergy": 7
+  },
+  "Carnivore": {
+    "InitialEnergy": 30,
+    "EnergyLoss": 1,
+    "MoveDistance": 2,
+    "EatGain": 8,
+    "ReproducePeriod": 10,
+    "MinEnergyToReproduce": 16
+  },
+  "Simulation": {
+    "Ticks": 100,
+    "Seed": 42
+  }
+}
