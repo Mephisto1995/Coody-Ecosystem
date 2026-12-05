@@ -58,12 +58,12 @@ void World::Populate()
 	while (static_cast<int>(m_Plants.size()) < plantsToPlace)
 	{
 		const Cell cell = RandomCell();
-		int& count = m_PlantCountByCell[ToIndex(cell)];
+		int& plantsCountInThatCell = m_PlantCountByCell[ToIndex(cell)];
 
-		if (count < plantRules.m_MaxPerCell)
+		if (plantsCountInThatCell < plantRules.m_MaxPerCell)
 		{
 			m_Plants.emplace_back(cell, plantRules.m_InitialEnergy);
-			++count;
+			++plantsCountInThatCell;
 		}
 	}
 
@@ -84,6 +84,7 @@ void World::Populate()
 void World::Tick()
 {
 	// 1. Plants
+	// Shuffling the m_Plants vector so that the order in which plants are acted upon is randomized, so it's never m_Plants[0] always first.
 	std::shuffle(m_Plants.begin(), m_Plants.end(), m_Rng);
 	RebuildPlantTable();
 	UpdateAll(m_Plants, *this);
@@ -91,12 +92,14 @@ void World::Tick()
 
 	// 2. Herbivores (new plants are edible)
 	RebuildPlantTable();
+	// Shuffling the m_Herbivores vector so that the order in which herbivores are acted upon is randomized, so it's never m_Herbivores[0] always first.
 	std::shuffle(m_Herbivores.begin(), m_Herbivores.end(), m_Rng);
 	UpdateAll(m_Herbivores, *this);
 	MergePending(m_Herbivores, m_PendingHerbivores);
 
 	// 3. Carnivores (herbivores are now edible)
 	RebuildHerbivoreTable();
+	// Shuffling the m_Carnivores vector so that the order in which carnivores are acted upon is randomized, so it's never m_Carnivores[0] always first.
 	std::shuffle(m_Carnivores.begin(), m_Carnivores.end(), m_Rng);
 	UpdateAll(m_Carnivores, *this);
 	MergePending(m_Carnivores, m_PendingCarnivores);
@@ -120,7 +123,7 @@ PopulationSummary World::GetPopulationSummary() const
 	};
 }
 
-bool World::IsInside(const Cell& cell) const
+bool World::IsCellInsideWorldBounds(const Cell& cell) const
 {
 	return cell.m_X >= 0 && 
 		cell.m_X < m_Width && 
@@ -144,7 +147,7 @@ std::vector<Cell> World::CellsAtDistance(Cell center, int distance) const
 			const Cell cell{ center.m_X + dx, center.m_Y + dy };
 
 			// Just skip out-of-grid cells
-			if (IsInside(cell))
+			if (IsCellInsideWorldBounds(cell))
 			{
 				result.push_back(cell);
 			}
@@ -161,14 +164,14 @@ int World::PlantCountAt(const Cell& cell) const
 
 bool World::EatPlantAt(const Cell& cell)
 {
-	const int index = ToIndex(cell);
-	for (int plantIndex : m_PlantIndicesByCell[index])
+	const int cellIndex = ToIndex(cell);
+	for (int plantIndex : m_PlantIndicesByCell[cellIndex])
 	{
 		Plant& plant = m_Plants[plantIndex];
 		if (plant.IsAlive())
 		{
 			plant.Kill();
-			--m_PlantCountByCell[index];
+			--m_PlantCountByCell[cellIndex];
 			return true;
 		}
 	}
@@ -193,7 +196,7 @@ bool World::EatHerbivoreAt(const Cell& cell)
 
 void World::SpawnPlant(const Cell& cell, int energy)
 {
-	assert(IsInside(cell));
+	assert(IsCellInsideWorldBounds(cell));
 	m_PendingPlants.emplace_back(cell, energy);
 
 	// Counting it now, so the cap holds within the same tick
@@ -202,13 +205,13 @@ void World::SpawnPlant(const Cell& cell, int energy)
 
 void World::SpawnHerbivore(const Cell& cell, int energy)
 {
-	assert(IsInside(cell));
+	assert(IsCellInsideWorldBounds(cell));
 	m_PendingHerbivores.emplace_back(cell, energy);
 }
 
 void World::SpawnCarnivore(const Cell& cell, int energy)
 {
-	assert(IsInside(cell));
+	assert(IsCellInsideWorldBounds(cell));
 	m_PendingCarnivores.emplace_back(cell, energy);
 }
 
