@@ -8,7 +8,7 @@
 
 namespace
 {
-	template <typename T>
+	template <std::derived_from<Entity> T>
 	void UpdateAll(std::vector<T>& entities, World& world)
 	{
 		for (T& entity : entities)
