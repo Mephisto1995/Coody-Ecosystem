@@ -40,7 +40,7 @@ World::World(const Rules& rules) :
 	, m_Height(rules.m_WorldRules.m_Height)
 	, m_Rng(rules.m_SimulationRules.m_Seed)
 	, m_PlantIndicesByCell(m_Width * m_Height)
-	, m_PlantCountByCell(m_Width * m_Height, 0)
+	, m_PlantsCountInCell(m_Width * m_Height, 0)
 	, m_HerbivoreIndicesByCell(m_Width* m_Height)
 {
 	Populate();
@@ -58,7 +58,7 @@ void World::Populate()
 	while (static_cast<int>(m_Plants.size()) < plantsToPlace)
 	{
 		const Cell cell = RandomCell();
-		int& plantsCountInThatCell = m_PlantCountByCell[ToIndex(cell)];
+		int& plantsCountInThatCell = m_PlantsCountInCell[ToIndex(cell)];
 
 		if (plantsCountInThatCell < plantRules.m_MaxPerCell)
 		{
@@ -159,7 +159,7 @@ std::vector<Cell> World::CellsAtDistance(Cell center, int distance) const
 
 int World::PlantCountAt(const Cell& cell) const
 {
-	return m_PlantCountByCell[ToIndex(cell)];
+	return m_PlantsCountInCell[ToIndex(cell)];
 }
 
 bool World::EatPlantAt(const Cell& cell)
@@ -171,7 +171,7 @@ bool World::EatPlantAt(const Cell& cell)
 		if (plant.IsAlive())
 		{
 			plant.Kill();
-			--m_PlantCountByCell[cellIndex];
+			--m_PlantsCountInCell[cellIndex];
 			return true;
 		}
 	}
@@ -200,7 +200,7 @@ void World::SpawnPlant(const Cell& cell, int energy)
 	m_PendingPlants.emplace_back(cell, energy);
 
 	// Counting it now, so the cap holds within the same tick
-	++m_PlantCountByCell[ToIndex(cell)];
+	++m_PlantsCountInCell[ToIndex(cell)];
 }
 
 void World::SpawnHerbivore(const Cell& cell, int energy)
@@ -228,7 +228,7 @@ void World::RebuildPlantTable()
 	{
 		cell.clear();
 	}
-	std::ranges::fill(m_PlantCountByCell, 0);
+	std::ranges::fill(m_PlantsCountInCell, 0);
 
 	for (int i = 0; i < static_cast<int>(m_Plants.size()); ++i)
 	{
@@ -237,9 +237,9 @@ void World::RebuildPlantTable()
 			continue;
 		}
 
-		const int index = ToIndex(m_Plants[i].GetPosition());
-		m_PlantIndicesByCell[index].push_back(i);
-		++m_PlantCountByCell[index];
+		const int cellIndex = ToIndex(m_Plants[i].GetPosition());
+		m_PlantIndicesByCell[cellIndex].push_back(i);
+		++m_PlantsCountInCell[cellIndex];
 	}
 }
 

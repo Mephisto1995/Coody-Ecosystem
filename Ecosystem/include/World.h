@@ -77,7 +77,7 @@ private:
 	std::vector<std::vector<int>> m_PlantIndicesByCell;
 
 	// How many plants are in a given cell?
-	std::vector<int> m_PlantCountByCell;
+	std::vector<int> m_PlantsCountInCell;
 
 	// Which herbivores are in a given cell? (indices into m_Herbivores)
 	std::vector<std::vector<int>> m_HerbivoreIndicesByCell;
